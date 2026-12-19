@@ -1,5 +1,5 @@
 # site/
-The public website for Eighth Point: a landing page and the privacy policy (rendered from `legal/privacy-policy.md`), plain static HTML with no build step.
+The public website for Eighth Point: a landing page, the privacy policy (rendered from `legal/privacy-policy.md`) and `delete-account/`, the account deletion request page Google Play links to (RC-477), plain static HTML with no build step.
 Published by pushing this folder as the root of `Eighth-Point/eighth-point.github.io` (branch `main`, GitHub Pages) to https://eighth-point.github.io/; `scripts/test/site.test.mjs` keeps the policy page in step.
 
 The landing page is the `showcase` direction (RC-375, `docs/mocks/2026-11-13-site-round/`). `assets/` holds what it loads: Archivo and its licence, the icon, and four store frames from `store/screenshots/iphone-63` scaled to 1700 px tall (`sips -Z 1700 -s format jpeg -s formatOptions 78`); re-scale them when the store frames change.
@@ -7,4 +7,7 @@ The landing page is the `showcase` direction (RC-375, `docs/mocks/2026-11-13-sit
 `assets/app-store-badge.svg` is Apple's black US badge, unaltered (`https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us`).
 `assets/app-store-qr.svg` encodes `https://apps.apple.com/app/id6829878445` (29 modules, level M, made with `toqr`, the encoder Expo ships, and checked with Core Image's QR detector); remake it if the link ever changes. It shows beside the hero's badge on a desktop only.
 
-Publish only the files that changed: a policy dated for a feature that has not shipped stays out until it ships (RC-352's `tally_opened`).
+Publish only the files that changed: a policy dated for a feature that has not shipped stays out until it ships.
+What is live and what is not yet is `store/site-live.json` (RC-763): each live file's hash, and each pending piece of text with its card, the exact text and `due` (`ios`: before the next iOS build or store release; `android`: with the Play release). An edit here adds its piece there, then `node scripts/release/site.mjs --ahead` (`npm test` fails otherwise, an edit to a file with a piece already waiting too); `release:check -- --build` refuses while an `ios` piece waits and prints the publish steps, Andy's yes first; after a publish, `node scripts/release/site.mjs --record <pages clone>` updates the record. `node scripts/release/site.mjs` says what is pending.
+
+To publish (outward-facing, Andy's yes first): clone or pull `Eighth-Point/eighth-point.github.io`, copy the due files from `site/` over it (a file that still holds a piece waiting for later gets only the due text, by hand, never the file whole), and a policy change takes the publish date as its effective date in `legal/privacy-policy.md`, `site/privacy/index.html` and `scripts/test/site.test.mjs`. Commit and push the clone, read each changed page back (`curl -s https://eighth-point.github.io/<folder>/ | diff - <clone>/<file>`), then `node scripts/release/site.mjs --record <clone>` and commit `store/site-live.json`. `node scripts/release/site.mjs` prints these steps for whatever is pending (RC-623).
