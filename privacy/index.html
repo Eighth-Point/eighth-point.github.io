@@ -49,13 +49,14 @@
 <p>To learn which parts of the app are used and where people get stuck, the app records short events under your account. An event is a name from a fixed list, sometimes the screen it happened on, the time, a session number that groups the events of one sitting with their order in it, the app's version and build, and a few numbers, yes-or-no answers or choices from a fixed list. It never holds your matches, cards, Legends, battlefields, scores, opponents, names, handles, Riot ID, stores, events, searches, anything you type, prices or keys. While a match is on the board the app records nothing but its start and its end, and sends nothing. If something goes wrong or the app crashes during a match, that is noted once the match is over, as the error_reported event below.</p>
 <p>These are all the events there are:</p>
 <ul>
-<li><strong>session_start</strong>: the app opened, or came back after 30 minutes away, with your account in rough sizes (how many matches and cards, as a range, and whether a CardNexus key is saved).</li>
-<li><strong>view</strong>: a screen or sheet was left: which one, how long it was open, and whether you did anything there.</li>
+<li><strong>session_start</strong>: the app opened, or came back after 30 minutes away, with your account in rough sizes (how many matches and cards, as a range, and whether a CardNexus key is saved) and the main number of your phone's system version, such as iOS 26 or Android 14.</li>
+<li><strong>view</strong>: a screen, a sheet or a Roll for it game was left: which one, how long it was open, and whether you did anything there.</li>
 <li><strong>match_setup_started</strong>: you began setting up a match.</li>
 <li><strong>match_setup_abandoned</strong>: that setup was cleared with no match started.</li>
-<li><strong>match_started</strong>: a match began, and its format.</li>
-<li><strong>match_finished</strong>: a finished match was saved: its format, how many games, and its length as a range.</li>
-<li><strong>match_reset</strong>: a match was left mid-play.</li>
+<li><strong>match_started</strong>: a match began: its format, and whether it was at an event, never which one.</li>
+<li><strong>match_finished</strong>: a finished match was saved: its format, how many games, its length as a range, and for how many seconds its board was open.</li>
+<li><strong>match_reset</strong>: a match was left mid-play: its format, how many games, and for how many seconds its board was open.</li>
+<li><strong>left_match_handled</strong>: a match left mid-play was dealt with: who won was answered on its card or in match history, or it was resumed, kept for later or discarded. Never who won.</li>
 <li><strong>log_match_saved</strong>: a match you logged afterwards was saved.</li>
 <li><strong>roll_used</strong>: Roll for it picked a player, and which roll.</li>
 <li><strong>night_card_shown</strong>: match history showed an event night.</li>
@@ -63,7 +64,7 @@
 <li><strong>share_sheet_opened</strong>: the share sheet opened, and the picture's size.</li>
 <li><strong>tally_opened</strong>: you opened your year's Tally, and whether from Play or Profile.</li>
 <li><strong>scan_run_started</strong>: the card scanner opened.</li>
-<li><strong>scan_run_ended</strong>: the card scanner closed: how many copies the camera added, how many cards were entered by hand, and for how many seconds it was open.</li>
+<li><strong>scan_run_ended</strong>: the card scanner closed: how many copies the camera added, how many cards were entered by hand, how many copies were taken back out, and for how many seconds it was open.</li>
 <li><strong>cardnexus_key_saved</strong>: a CardNexus key was saved.</li>
 <li><strong>cardnexus_send</strong>: a send to CardNexus finished: how many lines, as a range, and whether it went, partly went, was refused, was offline, was paused or had nothing to send.</li>
 <li><strong>trade_line_added</strong>: a card went on a trade pile, by search or by scan.</li>
