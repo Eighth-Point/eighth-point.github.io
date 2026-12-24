@@ -3,28 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eighth Point</title>
-<meta name="description" content="A free iPhone companion for in-person Riftbound play.">
+<title>Eighth Point: score tracker and companion for Riftbound</title>
+<meta name="description" content="A free iPhone companion for in-person Riftbound play. Keep score at the table, roll for who goes first, and see how your Legends really perform.">
+<meta name="apple-itunes-app" content="app-id=6829878445">
+<link rel="canonical" href="https://eighth-point.github.io/">
 <meta name="theme-color" content="#100D11">
 <meta name='impact-site-verification' value='61fcd138-3437-4d7b-8608-c54da75f7ac8'>
 <meta property="og:site_name" content="Eighth Point">
 <meta property="og:title" content="Eighth Point">
 <meta property="og:description" content="A free iPhone companion for in-person Riftbound play. Keep score at the table, save the match in seconds, and see how your Legends really perform.">
-<meta property="og:image" content="https://eighth-point.github.io/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eighth-point.github.io/">
+<meta property="og:image" content="https://eighth-point.github.io/assets/link-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Eighth Point: the board at 8 points">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/Archivo-Black.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<!-- RC-375: the `showcase` direction from docs/mocks/2026-11-13-site-round/ (Andy's pick, DECISIONS 2026-11-13).
-     The frames are store/screenshots/iphone-63 scaled to 1700 px tall; the copy paraphrases store/store.config.json. -->
+<!-- RC-375's `showcase` page (docs/mocks/2026-11-13-site-round/), brought up to date 2026-12-22: the hero's score card and the
+     wheel can be played with, and Roll for it and badges have their bands. What each file is and how it is made: site/README.md. -->
 <style>
-  @font-face { font-family: "Archivo Black"; font-display: swap; src: url(assets/Archivo-Black.ttf); }
-  @font-face { font-family: "Archivo"; font-weight: 700; font-display: swap; src: url(assets/Archivo-Bold.ttf); }
-  @font-face { font-family: "Archivo"; font-weight: 500; font-display: swap; src: url(assets/Archivo-Medium.ttf); }
+  @font-face { font-family: "Archivo Black"; font-display: swap; src: url(assets/Archivo-Black.woff2) format("woff2"); }
+  @font-face { font-family: "Archivo"; font-weight: 700; font-display: swap; src: url(assets/Archivo-Bold.woff2) format("woff2"); }
+  @font-face { font-family: "Archivo"; font-weight: 500; font-display: swap; src: url(assets/Archivo-Medium.woff2) format("woff2"); }
   :root {
     color-scheme: dark;
     --ground: #100D11; --panel: #1E1A20; --raised: #2B252D; --well: #09070A; --white: #FFFFFF; --ash: #CEC6D2;
     --muted: #9289A0; --cyan: #2BE8FF; --panel-line: rgba(236,226,240,0.07); --row-line: rgba(236,226,240,0.08);
     --edge: rgba(236,226,240,0.16); --accent-stroke: rgba(43,232,255,0.26);
-    --gutter: 32px;
+    --ink: #0C0C12; --keyline: #050407; --slate: #4A4152; --tile: #37303A;
+    --gutter: 32px; --card: min(32vw, 450px);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--ground); color: var(--white); }
@@ -38,16 +48,39 @@
   .bar { display: flex; align-items: center; justify-content: space-between; height: 72px; }
   .brand { display: flex; align-items: center; gap: 12px; font: 700 17px/22px Archivo, sans-serif; text-decoration: none; }
   .brand img { width: 36px; height: 36px; border-radius: 8px; }
-  .bar nav { display: flex; gap: 24px; font: 700 15px/20px Archivo, sans-serif; }
+  .bar nav { display: flex; align-items: center; gap: 24px; margin-left: auto; margin-right: 24px; font: 700 15px/20px Archivo, sans-serif; }
   .bar nav a { text-decoration: none; color: var(--ash); }
 
-  /* hero */
-  .hero { padding-top: 40px; padding-bottom: 72px; }
-  .word { margin: 16px 0 0; font: 400 min(12.6vw, 181px)/0.84 "Archivo Black", Archivo, sans-serif; letter-spacing: -0.045em; text-transform: uppercase; white-space: nowrap; }
-  .word span { display: inline; }
-  .under { margin-top: 48px; display: grid; grid-template-columns: 1fr 400px; gap: 64px; align-items: end; }
-  .lede { margin: 0; font: 700 34px/1.18 Archivo, sans-serif; letter-spacing: -0.01em; max-width: 24ch; }
+  /* hero: the name beside a score card a visitor can score on */
+  .hero { padding-top: 32px; padding-bottom: 80px; display: grid; grid-template-columns: 1fr var(--card); column-gap: 56px; align-items: center; }
+  .word { margin: 16px 0 0; font: 400 calc((min(100vw, 1440px) - 136px - var(--card)) / 4.12)/0.84 "Archivo Black", Archivo, sans-serif; letter-spacing: -0.045em; text-transform: uppercase; white-space: nowrap; }
+  .word, .band .feat, .badges .feat { margin-left: -0.06em; }
+  .word span { display: block; }
+  .word.won { animation: won 900ms ease-out; }
+  @keyframes won { 0% { color: var(--white); } 12%, 40% { color: var(--cyan); } 100% { color: var(--white); } }
+  .lede { margin: 40px 0 32px; font: 700 28px/1.2 Archivo, sans-serif; letter-spacing: -0.01em; max-width: 30ch; }
   .lede em { font-style: normal; color: var(--ash); }
+
+  /* the score card: the app's own (docs/design/board.md), its number and buttons live. Sizes are shares of the card's width. */
+  .play { container-type: inline-size; }
+  .card { position: relative; aspect-ratio: 1040 / 1078; background: url(assets/score-card.webp) 0 0 / 100% 100%; }
+  .wash { position: absolute; inset: 0; background: var(--cyan); opacity: 0; pointer-events: none;
+    clip-path: polygon(7.3% 4%, 92.7% 4%, 99.4% 10.5%, 99.4% 92.8%, 92.7% 99%, 7.3% 99%, 0.6% 92.8%, 0.6% 10.5%); }
+  .card button { position: absolute; top: 70.6%; width: 21.2%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 5.8cqw; cursor: pointer; transition: transform 110ms ease-out; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .card button:active { transform: scale(0.92); }
+  .card button svg { display: block; width: 36%; margin: 0 auto; }
+  .minus { left: 10.2%; background: rgba(43,37,45,0.92); color: var(--ash); box-shadow: inset 0 0 0 1px var(--slate); }
+  .plus { right: 10.2%; background: var(--cyan); color: var(--ink); box-shadow: 0 0 0 0.6cqw var(--keyline); }
+  .card button[disabled] { opacity: 0.38; cursor: default; transform: none; }
+  .score { position: absolute; left: 50%; top: 80.6%; width: 30%; margin-left: -15%; text-align: center; font: 400 31.2cqw/1 "Archivo Black", Archivo, sans-serif; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .score b { display: block; font-weight: 400; margin-top: -0.5em; text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
+  .delta { position: absolute; left: 50%; top: 66%; margin-left: -1em; width: 2em; text-align: center; font: 400 7.4cqw/1 "Archivo Black", Archivo, sans-serif; color: var(--cyan); opacity: 0; pointer-events: none; }
+  .say { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 44px; margin: 14px 0 0; font: 700 17px/22px Archivo, sans-serif; color: var(--ash); text-align: center; }
+  .say button, .spin { font: 700 17px/22px Archivo, sans-serif; border: 0; border-radius: 12px; cursor: pointer; touch-action: manipulation; }
+  .say button { height: 44px; padding: 0 16px; background: var(--raised); color: var(--ash); }
+  .say [hidden] { display: none; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+
   .get { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
   .free { margin: 0; font: 700 13px/16px Archivo, sans-serif; color: var(--muted); }
   /* The App Store link as a QR code, for a desktop visitor to scan with their iPhone; a phone taps the badge, so it hides below 860. */
@@ -60,8 +93,20 @@
   .badge { display: inline-block; width: 180px; line-height: 0; }
   .badge img { display: block; width: 100%; height: auto; }
 
-  .btn { display: inline-flex; align-items: center; justify-content: center; height: 54px; padding: 0 22px; border-radius: 12px; background: var(--raised);
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; white-space: nowrap; height: 54px; padding: 0 22px; border-radius: 12px; background: var(--raised);
     color: var(--ash); font: 700 17px/22px Archivo, sans-serif; text-decoration: none; }
+
+  .btn i { font-style: normal; white-space: pre; }
+  .btn.go { background: var(--cyan); color: var(--ink); }
+  .dc { width: 22px; height: 22px; fill: currentColor; flex: none; }
+  .bar .btn { height: 44px; padding: 0 16px; font-size: 15px; color: var(--white); }
+  .join { display: flex; gap: 12px; }
+
+  /* Android: every Discord link that is for the beta goes to the same invite */
+  .android { background: var(--panel); border-top: 1px solid var(--panel-line); padding: 72px 0; }
+  .android .in { display: grid; grid-template-columns: 1fr 480px; gap: 64px; align-items: center; }
+  .android h2 { margin: 0; font: 400 clamp(56px, 6.6vw, 100px)/0.9 "Archivo Black", Archivo, sans-serif; letter-spacing: -0.04em; text-transform: uppercase; }
+  .android .line { margin: 0 0 24px; font-size: 22px; line-height: 1.3; max-width: none; }
 
   /* feature bands */
   .band { border-top: 1px solid var(--panel-line); padding: 96px 0; }
@@ -69,10 +114,56 @@
   .band .in { display: grid; grid-template-columns: 1fr 380px; gap: 64px; align-items: center; }
   .band.flip .in { grid-template-columns: 380px 1fr; }
   .band.flip .txt { order: 2; }
-  .n { font: 400 15px/1 "Archivo Black", Archivo, sans-serif; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
-  .feat { margin: 12px 0 0; font: 400 clamp(88px, 15vw, 232px)/0.82 "Archivo Black", Archivo, sans-serif; letter-spacing: -0.05em; text-transform: uppercase; }
+  .feat { margin: 0; font: 400 clamp(88px, 15vw, 232px)/0.82 "Archivo Black", Archivo, sans-serif; letter-spacing: -0.05em; text-transform: uppercase; }
   .line { margin: 32px 0 0; font: 700 28px/1.25 Archivo, sans-serif; max-width: 22ch; color: var(--ash); }
   .line b { color: var(--white); font-weight: 700; }
+
+  .more { list-style: none; margin: 40px 0 0; padding: 0; max-width: 620px; }
+  .more li { border-top: 1px solid var(--row-line); padding: 14px 0; font: 500 17px/1.45 Archivo, sans-serif; color: var(--ash); }
+  .more b { color: var(--white); font-weight: 700; }
+
+  /* who goes first: the app's Wheel (docs/design/roll-for-it.md; its redrawn look is RC-870), drawn by the script below */
+  .band.roll { position: relative; overflow: hidden; padding: 0; }
+  .band.roll .in { min-height: 680px; grid-template-columns: 1fr min(56vw, 800px); gap: 32px; align-items: start; }
+  .roll .txt { padding: 96px 0; }
+  .band.roll .feat { margin-left: -0.02em; }
+  .roll .feat { font-size: clamp(64px, 8.6vw, 128px); line-height: 0.88; }
+  .spin { height: 54px; min-width: 168px; margin-top: 32px; padding: 0 28px; background: var(--cyan); color: var(--ink); transition: transform 110ms ease-out; }
+  .spin:active { transform: scale(0.97); }
+  .spin[disabled] { background: var(--raised); color: var(--ash); cursor: default; }
+  .result { min-height: 76px; margin: 24px 0 0; font: 700 20px/28px Archivo, sans-serif; color: var(--ash); }
+  .result b { display: block; font: 400 40px/48px "Archivo Black", Archivo, sans-serif; letter-spacing: -0.025em; color: var(--white); font-variant-numeric: tabular-nums; }
+  .wheel { align-self: center; padding: 40px 0; cursor: pointer; }
+  .wheel svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .wheel text { font: 400 17px "Archivo Black", Archivo, sans-serif; text-anchor: middle; fill: #DDD6E1; }
+  .wheel .dim, .wheel .hit, .wheel .fill { opacity: 0; }
+  .wheel .fill { stroke-dasharray: 0 200; }
+  .wheel.landed .dim, .wheel.landed .hit, .wheel.landed .fill { opacity: 1; }
+  .wheel.landed .dim { transition: opacity 220ms ease-out; }
+  .wheel.landed .fill { stroke-dasharray: var(--rolled) 200; transition: stroke-dasharray 500ms cubic-bezier(.215,.61,.355,1); }
+  .wheel .hit text { fill: var(--ink); font-size: 22px; }
+  .wheel .hit.two text { font-size: 18px; }
+
+  /* badges: the app's own tokens */
+  .badges { padding: 96px 0; border-top: 1px solid var(--panel-line); background: var(--panel); }
+  .badges .top { display: grid; grid-template-columns: 1fr 380px; gap: 64px; align-items: end; }
+  .badges .feat { font-size: min(15vw, 216px, calc((100vw - 512px) / 4.3)); }
+  .badges .line { margin: 0; font-size: 22px; line-height: 1.3; }
+  .shelf { list-style: none; margin: 64px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 32px 24px; }
+  .shelf li { text-align: center; font: 700 17px/22px Archivo, sans-serif; color: var(--ash); }
+  .shelf img { display: block; width: 100%; max-width: 180px; height: auto; margin: 0 auto 4px; }
+  .shelf.wait img { opacity: 0; transform: scale(0.8); }
+  .shelf.in-view img { animation: earned 520ms cubic-bezier(.2,.9,.3,1) both; animation-delay: calc(var(--i) * 90ms); }
+  @keyframes earned { 0% { opacity: 0; transform: scale(0.8); } 45% { opacity: 1; transform: scale(1.1); } 100% { opacity: 1; transform: none; } }
+
+  /* scan and trade side by side, each frame cropped by the foot */
+  .pair { border-top: 1px solid var(--panel-line); }
+  .pair .in { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .pair section { display: flex; flex-direction: column; padding: 96px 64px 0 0; overflow: hidden; }
+  .pair section + section { padding: 96px 0 0 64px; border-left: 1px solid var(--panel-line); }
+  .pair .feat { font-size: clamp(64px, 9vw, 136px); }
+  .pair .line { font-size: 22px; max-width: 30ch; }
+  .pair .shot { width: 380px; max-width: 100%; height: 560px; margin: auto auto 0; padding-top: 40px; overflow: hidden; }
 
   /* privacy */
   .promise { border-top: 1px solid var(--panel-line); padding-top: 112px; padding-bottom: 96px; }
@@ -87,7 +178,7 @@
   .close h2 { margin: 0; font: 400 clamp(36px, 4.4vw, 64px)/0.95 "Archivo Black", Archivo, sans-serif; letter-spacing: -0.035em; text-transform: uppercase; }
   .close .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 
-  footer { padding: 40px 0 56px; }
+  footer.in { padding-top: 40px; padding-bottom: 56px; }
   .links { display: flex; flex-wrap: wrap; gap: 8px 24px; font: 700 15px/20px Archivo, sans-serif; }
   .links a { text-decoration: underline; text-decoration-color: var(--accent-stroke); text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .fine { margin: 32px 0 0; max-width: 820px; }
@@ -97,17 +188,44 @@
     :root { --gutter: 16px; }
     .bar { height: 60px; }
     .bar nav { display: none; }
-    .hero { padding-top: 24px; padding-bottom: 48px; }
-    .word { font-size: 23vw; line-height: 0.82; white-space: normal; }
-    .word span { display: block; }
-    .under { grid-template-columns: 1fr; gap: 28px; margin-top: 28px; }
-    .lede { font-size: 22px; }
+    .join, .get { width: 100%; }
+    .join .btn { flex: 1; padding: 0 8px; font-size: 16px; }
+    .join i { display: none; }
+    .android { padding: 48px 0 56px; }
+    .android .in { grid-template-columns: 1fr; gap: 20px; }
+    .android h2 { font-size: 13.4vw; }
+    .android .line { font-size: 20px; }
+    .android .btn { width: 100%; }
+    .hero { display: block; padding-top: 20px; padding-bottom: 48px; }
+    .word { font-size: 22.4vw; line-height: 0.82;}
+    .lede { font-size: 22px; margin: 24px 0; }
+    .play { max-width: 440px; margin: 40px auto 0; }
     .band { padding: 56px 0 64px; }
     .band .in, .band.flip .in { grid-template-columns: 1fr; gap: 32px; }
     .band.flip .txt { order: 0; }
     .shot { width: 78%; max-width: 320px; margin: 0 auto; }
     .feat { font-size: 23vw; }
     .line { font-size: 20px; margin-top: 20px; }
+    .more { margin-top: 28px; }
+    .more li { font-size: 16px; }
+    .band.roll .in { grid-template-columns: 1fr; gap: 0; min-height: 0; }
+    .roll .txt { padding: 56px 0 0; }
+    .roll .feat { font-size: 17.5vw; }
+    .spin { width: 100%; margin-top: 24px; }
+    .result { min-height: 104px; }
+    .wheel { width: 100%; max-width: 480px; margin: 0 auto; padding: 8px 0 40px; }
+    .badges { padding: 56px 0 64px; }
+    .badges .top { grid-template-columns: 1fr; gap: 20px; }
+    .badges .feat { font-size: 19vw; }
+    .badges .line { font-size: 20px; }
+    .shelf { grid-template-columns: repeat(3, 1fr); gap: 24px 12px; margin-top: 40px; }
+    .shelf li { font-size: 14px; line-height: 18px; }
+    .pair .in { grid-template-columns: 1fr; }
+    .pair section, .pair section + section { padding: 56px 0 0; border-left: 0; }
+    .pair section + section { margin: 0 calc(-1 * var(--gutter)); padding: 56px var(--gutter) 0; border-top: 1px solid var(--panel-line); }
+    .pair .feat { font-size: 23vw; }
+    .pair .line { font-size: 20px; }
+    .pair .shot { width: 78%; max-width: 320px; height: 112vw; max-height: 460px; padding-top: 32px; }
     .promise { padding-top: 64px; padding-bottom: 56px; }
     .promise h2 { font-size: 14vw; }
     .facts { grid-template-columns: 1fr; gap: 16px; margin-top: 32px; }
@@ -116,25 +234,56 @@
     .links { flex-direction: column; gap: 12px; }
     .qr { display: none; }
   }
+  @media (max-width: 359px) { .join { flex-direction: column; } .join .btn { flex: none; } }
+  @media (min-width: 861px) and (max-width: 1100px) {
+    .android .in { grid-template-columns: 1fr 380px; gap: 40px; }
+    .band .in { gap: 40px; }
+    .bar nav { gap: 16px; }
+    .qr figcaption { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="discord" viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></symbol></svg>
 <header class="in bar">
   <a class="brand" href="./"><img src="assets/icon.png" width="36" height="36" alt="">Eighth Point</a>
-  <nav><a href="#play">Play</a><a href="#scan">Scan</a><a href="#trade">Trade</a><a href="#stats">Stats</a><a href="https://discord.gg/9Q6Rsrs9X7">Discord</a></nav>
+  <nav><a href="#play">Play</a><a href="#roll">Roll for it</a><a href="#stats">Stats</a><a href="#badges">Badges</a><a href="#scan">Scan</a><a href="#trade">Trade</a><a href="#android">Android</a></nav>
+  <a class="btn" href="https://discord.gg/9Q6Rsrs9X7"><svg class="dc" viewBox="0 0 24 24" aria-hidden="true"><use href="#discord"/></svg>Discord</a>
 </header>
 
 <section class="in hero">
-  <p class="caps" style="margin:0">For Riftbound · Free on iPhone</p>
-  <h1 class="word"><span>Eighth</span> <span>Point</span></h1>
-  <div class="under">
-    <p class="lede">A companion for in-person play. <em>Keep score at the table, save the match in seconds, and see how your Legends really perform.</em></p>
+  <div>
+    <p class="caps" style="margin:0">Free on iPhone · Android coming soon</p>
+    <h1 class="word" id="word"><span>Eighth</span> <span>Point</span></h1>
+    <p class="lede">A companion for in-person Riftbound play. <em>Keep score at the table, save the match in seconds, and see how your Legends really perform.</em></p>
     <div class="get">
       <div class="dl">
         <a class="badge" href="https://apps.apple.com/app/apple-store/id6829878445?pt=129101023&amp;ct=site&amp;mt=8"><img src="assets/app-store-badge.svg" width="180" height="60" alt="Download on the App Store"></a>
         <figure class="qr"><img src="assets/app-store-qr.svg" width="104" height="104" alt="QR code that opens Eighth Point on the App Store"><figcaption>Or scan with your iPhone</figcaption></figure>
       </div>
+      <div class="join"><a class="btn" href="https://discord.gg/9Q6Rsrs9X7"><svg class="dc" viewBox="0 0 24 24" aria-hidden="true"><use href="#discord"/></svg>Join our Discord</a><a class="btn" href="https://discord.gg/BzBwFABVWQ"><svg class="dc" viewBox="0 0 24 24" aria-hidden="true"><use href="#discord"/></svg><span><i>Join the </i>Android beta</span></a></div>
       <p class="free">Free, nothing locked. No ads, no subscription, no purchases.</p>
+    </div>
+  </div>
+  <div class="play" role="group" aria-label="A score card from the app, playing Jinx">
+    <div class="card">
+      <div class="wash" id="wash"></div>
+      <button class="minus" id="minus" type="button" aria-label="Take a point back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18"/></svg></button>
+      <div class="score" aria-hidden="true"><b id="score">7</b></div>
+      <span class="delta" id="delta" aria-hidden="true">+1</span>
+      <button class="plus" id="plus" type="button" aria-label="Score a point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg></button>
+    </div>
+    <p class="say"><span id="say" aria-live="polite">You’re on 7. Take the eighth point.</span><button id="again" type="button" hidden>Play again</button></p>
+  </div>
+</section>
+
+<section class="android" id="android">
+  <div class="in">
+    <h2>Android is coming soon.</h2>
+    <div>
+      <p class="line"><b>Want it early? Join the beta.</b> Our Discord has the two steps: join the Google Group, then download the app.</p>
+      <a class="btn go" href="https://discord.gg/BzBwFABVWQ"><svg class="dc" viewBox="0 0 24 24" aria-hidden="true"><use href="#discord"/></svg><span>Join the Android beta</span></a>
     </div>
   </div>
 </section>
@@ -142,50 +291,80 @@
 <section class="band" id="play">
   <div class="in">
     <div class="txt">
-      <div class="n">01 / 04</div>
       <h2 class="feat">Play</h2>
-      <p class="line"><b>One plus and one minus each.</b> A round clock beside the board, and every match saved on your phone first, store wifi or none.</p>
+      <p class="line"><b>One phone between you.</b> Your half faces you, theirs faces them, with one plus and one minus each.</p>
+      <ul class="more">
+        <li><b>Made for event night.</b> Find the event nearby or paste its link, then pick your opponent from the round’s pairings.</li>
+        <li><b>The round clock on your Lock Screen.</b> It runs beside the board too, with overtime.</li>
+        <li><b>Works on bad store wifi, or none.</b> Every match is saved on your phone first.</li>
+        <li><b>Forgot to keep score?</b> Log the match afterwards.</li>
+      </ul>
     </div>
     <div class="shot"><img class="frame" src="assets/01-board.jpg" width="782" height="1700" loading="lazy"
       alt="The board mid-match: two Legends' cards, the score 5 to 3, and the round clock."></div>
   </div>
 </section>
 
-<section class="band panel flip" id="scan">
+<section class="band panel roll" id="roll">
   <div class="in">
     <div class="txt">
-      <div class="n">02 / 04</div>
-      <h2 class="feat">Scan</h2>
-      <p class="line"><b>Point the camera at a card,</b> or add it by hand. Each copy keeps its printing, condition, finish and language.</p>
+      <h2 class="feat">Who goes first?</h2>
+      <p class="line"><b>Spin for it.</b> Or roll a D20, throw poker dice, drop a ball down Plinko, pull a card or spin the bottle.</p>
+      <button class="spin" id="spin" type="button">Spin the wheel</button>
+      <p class="result" id="result" aria-live="polite">The higher number chooses.</p>
     </div>
-    <div class="shot"><img class="frame" src="assets/03-inventory.jpg" width="782" height="1700" loading="lazy"
-      alt="Inventory: 17 cards, 37 copies, each with its set number, condition and finish."></div>
+    <div class="wheel" id="wheel" aria-hidden="true"></div>
   </div>
 </section>
 
-<section class="band" id="trade">
+<section class="band" id="stats">
   <div class="in">
     <div class="txt">
-      <div class="n">03 / 04</div>
-      <h2 class="feat">Trade</h2>
-      <p class="line"><b>What you give, what you get.</b> Both totals and the difference at Low or Market prices, at the table.</p>
-    </div>
-    <div class="shot"><img class="frame" src="assets/04-trade.jpg" width="782" height="1700" loading="lazy"
-      alt="Trade: I give $8.04, I get $3.51, you give $4.53 more, at Market prices."></div>
-  </div>
-</section>
-
-<section class="band panel flip" id="stats">
-  <div class="in">
-    <div class="txt">
-      <div class="n">04 / 04</div>
       <h2 class="feat">Stats</h2>
       <p class="line"><b>Your record and win rate</b> by Legend, by matchup, by opponent and by battlefield, going first and going second.</p>
+      <ul class="more">
+        <li><b>Your 2026 Tally.</b> Your year of matches in a few pages, and one picture to share.</li>
+        <li><b>Share your event night.</b> The night’s record as a picture, ready for your Story.</li>
+      </ul>
     </div>
     <div class="shot"><img class="frame" src="assets/02-stats.jpg" width="782" height="1700" loading="lazy"
       alt="Stats: a record of 11 and 2 in best of three, 85% win rate, recent form and matches by month."></div>
   </div>
 </section>
+
+<section class="badges" id="badges">
+  <div class="in">
+    <div class="top">
+      <h2 class="feat">Badges</h2>
+      <p class="line"><b>Playing earns them.</b> Climb each ladder from bronze to platinum, wear one under your name, and find the secret ones yourself.</p>
+    </div>
+    <ul class="shelf" id="shelf">
+      <li style="--i:0"><img src="assets/badge-wins.webp" width="360" height="360" loading="lazy" alt="">250 wins</li>
+      <li style="--i:1"><img src="assets/badge-nights.webp" width="360" height="360" loading="lazy" alt="">25 event nights</li>
+      <li style="--i:2"><img src="assets/badge-matches.webp" width="360" height="360" loading="lazy" alt="">1,000 matches</li>
+      <li style="--i:3"><img src="assets/badge-weeks.webp" width="360" height="360" loading="lazy" alt="">26 weeks played</li>
+      <li style="--i:4"><img src="assets/badge-opponents.webp" width="360" height="360" loading="lazy" alt="">10 opponents met</li>
+      <li style="--i:5"><img src="assets/badge-cards.webp" width="360" height="360" loading="lazy" alt="">1,000 cards</li>
+    </ul>
+  </div>
+</section>
+
+<div class="pair">
+  <div class="in">
+    <section id="scan">
+      <h2 class="feat">Scan</h2>
+      <p class="line"><b>Point the camera at a card,</b> or add it by hand. Each copy keeps its printing, condition, finish and language.</p>
+      <div class="shot"><img class="frame" src="assets/03-inventory.jpg" width="782" height="1700" loading="lazy"
+      alt="Inventory: 17 cards, 37 copies, each with its set number, condition and finish."></div>
+    </section>
+    <section id="trade">
+      <h2 class="feat">Trade</h2>
+      <p class="line"><b>What you give, what you get.</b> Both totals and the difference at Low or Market prices, at the table.</p>
+      <div class="shot"><img class="frame" src="assets/04-trade.jpg" width="782" height="1700" loading="lazy"
+      alt="Trade: I give $8.04, I get $3.51, you give $4.53 more, at Market prices."></div>
+    </section>
+  </div>
+</div>
 
 <section class="in promise">
   <p class="caps" style="margin:0">Privacy</p>
@@ -203,7 +382,8 @@
     <h2>Bring it to the table.</h2>
     <div class="row">
       <a class="badge" href="https://apps.apple.com/app/apple-store/id6829878445?pt=129101023&amp;ct=site&amp;mt=8"><img src="assets/app-store-badge.svg" width="180" height="60" alt="Download on the App Store"></a>
-      <a class="btn" href="https://discord.gg/9Q6Rsrs9X7">Join the Discord</a>
+      <a class="btn" href="https://discord.gg/9Q6Rsrs9X7"><svg class="dc" viewBox="0 0 24 24" aria-hidden="true"><use href="#discord"/></svg>Join our Discord</a>
+      <a class="btn" href="https://discord.gg/BzBwFABVWQ"><svg class="dc" viewBox="0 0 24 24" aria-hidden="true"><use href="#discord"/></svg><span><i>Join the </i>Android beta</span></a>
     </div>
   </div>
 </section>
@@ -219,5 +399,130 @@
     <p>Eighth Point isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
   </div>
 </footer>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const play = (el, frames, ms, easing = "ease-out") => { if (!still.matches) el.animate(frames, { duration: ms, easing }); };
+
+  // The score card: the app's scored point (docs/design/board.md, Animated Score). It opens on 7, so the visitor's tap is the eighth.
+  let score = 7;
+  const WIN = 8;
+  function point(by) {
+    const next = Math.min(WIN, Math.max(0, score + by));
+    if (next === score) return;
+    score = next;
+    const up = by > 0, tone = up ? "#2BE8FF" : "#ED756E", n = $("score");
+    n.textContent = score;
+    play(n, [{ transform: "scale(1)" }, { transform: "scale(1.26)", offset: 0.22 }, { transform: "scale(0.96)", offset: 0.55 }, { transform: "scale(1.02)", offset: 0.78 }, { transform: "scale(1)" }], 500);
+    play(n, [{ color: "#FFFFFF" }, { color: tone, offset: 0.2 }, { color: "#FFFFFF" }], 470);
+    if (up) play($("wash"), [{ opacity: 0 }, { opacity: 0.2, offset: 0.2 }, { opacity: 0 }], 470);
+    $("delta").textContent = up ? "+1" : "\u22121";
+    $("delta").style.color = tone;
+    play($("delta"), [{ opacity: 1, transform: "translateY(0) scale(0.8)" }, { opacity: 1, offset: 0.33 }, { opacity: 0, transform: `translateY(${up ? -200 : 170}%) scale(1.15)` }], 620, "cubic-bezier(.33,1,.68,1)");
+    show();
+    if (score === WIN) { $("word").classList.remove("won"); void $("word").offsetWidth; $("word").classList.add("won"); }
+  }
+  function show() {
+    const won = score === WIN;
+    $("say").textContent = won ? "That’s the eighth point. You win." : score === WIN - 1 ? "You’re on 7. Take the eighth point." : `You’re on ${score}.`;
+    $("again").hidden = !won;
+    $("plus").disabled = won;
+    $("minus").disabled = score === 0;
+  }
+  $("plus").onclick = () => point(1);
+  $("minus").onclick = () => point(-1);
+  $("again").onclick = () => { score = WIN - 1; $("score").textContent = score; show(); $("plus").focus({ preventScroll: true }); };
+
+  // The Wheel as the app draws it (RC-870): a stone wheel in a dish, in the game's own units. The light stays put while the wheel turns;
+  // the rim fills to show how high the number is. A fair 1 to 20, five turns in 3.3 s, and the last six pegs flick the pointer.
+  const N = 20, WEDGE = 360 / N, R = 121, SPIN = 3300, ORDER = Array.from({ length: N }, (_, i) => ((7 * i) % N) + 1);
+  const at = (r, deg) => { const a = (deg * Math.PI) / 180; return `${(r * Math.sin(a)).toFixed(2)},${(-r * Math.cos(a)).toFixed(2)}`; };
+  const slice = (r) => `M0,0L${at(r, 0)}A${r},${r} 0 0 1 ${at(r, WEDGE)}Z`;
+  const edge = (r) => `M${at(r - 1.6, 1.2)}A${r - 1.6},${r - 1.6} 0 0 1 ${at(r - 1.6, WEDGE - 1.2)}`;
+  const cap = (x, y, r) => `<circle cx="${x + r * 0.1}" cy="${y + r * 0.22}" r="${r * 1.08}" fill="#050407" fill-opacity=".6"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#metal)"/>`;
+  const ring = (stroke, w, cls = "") => `<g class="${cls}" fill="none" stroke-linecap="round" transform="rotate(-90)"><circle r="138" pathLength="100" stroke="${stroke}" stroke-width="${w}"/><circle r="138.6" pathLength="100" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/></g>`;
+  let wedges = "", pegs = "";
+  ORDER.forEach((n, i) => {
+    wedges += `<g transform="rotate(${i * WEDGE})"><path d="${slice(R)}" fill="${i % 2 ? "#453C4B" : "#393140"}" stroke="#17131A" stroke-width="2"/><path d="${edge(R)}" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.4"/><text transform="rotate(${WEDGE / 2})" y="-86">${n}</text></g>`;
+    const [x, y] = at(R - 4, i * WEDGE).split(",");
+    pegs += `<circle cx="${x}" cy="${y}" r="3.4" fill="#050407" fill-opacity=".6"/><circle cx="${x}" cy="${y}" r="2.3" fill="#B9B0BF"/>`;
+  });
+  $("wheel").innerHTML = `<svg viewBox="-148 -148 296 296"><defs>
+      <radialGradient id="dish" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="144"><stop stop-color="#3F3643"/><stop offset="1" stop-color="#241F28"/></radialGradient>
+      <linearGradient id="light" gradientUnits="userSpaceOnUse" x1="-80" y1="-100" x2="80" y2="100"><stop stop-color="#fff" stop-opacity=".1"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#050407" stop-opacity="0"/><stop offset="1" stop-color="#050407" stop-opacity=".3"/></linearGradient>
+      <linearGradient id="metal" x1=".2" y1=".1" x2=".8" y2=".9"><stop stop-color="#D9D1DD"/><stop offset="1" stop-color="#6E6378"/></linearGradient>
+      <linearGradient id="hub" x1=".2" y1=".1" x2=".8" y2=".9"><stop stop-color="#241F28"/><stop offset="1" stop-color="#453C4B"/></linearGradient></defs>
+    <circle r="146" fill="#050407"/><circle r="143" fill="url(#dish)"/><circle r="128" fill="none" stroke="#050407" stroke-opacity=".42" stroke-width="5"/>
+    <circle cx="1" cy="2.5" r="138" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="6.5"/>${ring("#5E5466", 6)}${ring("#2BE8FF", 7.5, "fill")}
+    <circle cx="3" cy="7" r="124" fill="#000" fill-opacity=".5"/>
+    <g id="turn">${wedges}<circle class="dim" r="122" fill="#100D11" fill-opacity=".42"/>
+      <g id="lit"><g class="hit"><path d="${slice(R + 7)}" fill="#2BE8FF" stroke="#17131A" stroke-width="2"/><path d="${edge(R + 7)}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/><text transform="rotate(${WEDGE / 2})" y="-81"></text></g></g>${pegs}</g>
+    <circle r="${R}" fill="url(#light)"/>${cap(0, 0, 24)}<circle r="20" fill="url(#hub)"/>${cap(0, 0, 6.5)}
+    <g id="sparks" fill="#2BE8FF" transform="translate(0 -131)"></g>
+    <g transform="translate(0 -131)"><g id="pointer"><path d="M-7.5,6L3,-5L13.5,6L3,37Z" fill="#050407" fill-opacity=".5"/><path d="M-10.5,0L0,-11L10.5,0L0,31Z" stroke="#17131A" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M-10.5,0L0,-11V31Z" fill="#44EBFF"/><path d="M10.5,0L0,-11V31Z" fill="#1EA2B2"/><path d="M-10.5,0L0,-11L10.5,0L0,5Z" fill="#26D0E5"/><path d="M-9.3,.6L0,-9.6M-9.4,1.6L-.4,28" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.1"/>${cap(0, -1.5, 3.6)}</g></g></svg>`;
+  const draw = () => { const w = new Uint32Array(1), top = 2 ** 32 - (2 ** 32 % N); do crypto.getRandomValues(w); while (w[0] >= top); return (w[0] % N) + 1; };
+  const turnTo = (deg) => $("turn").setAttribute("transform", `rotate(${deg})`);
+  let angle = -1.5 * WEDGE, busy = false;   // it waits with the 8 under the pointer
+  turnTo(angle);
+  const run = (from, to) => new Promise((done) => {
+    let start, last, left = Infinity, kick = 0;
+    requestAnimationFrame(function step(now) {
+      start ??= now;
+      const u = Math.min(1, (now - start) / SPIN), a = to - (to - from) * (1 - u) ** 3, pegs = Math.floor(-a / WEDGE) - Math.floor(-to / WEDGE);
+      kick = Math.max(0, kick - ((now - (last ?? now)) / 1000) * 6);
+      if (pegs < left && pegs < 6 && u < 1) kick = 1;
+      left = pegs; last = now;
+      turnTo(a);
+      $("pointer").setAttribute("transform", `rotate(${-(u && 14.9 * (1 - u) ** 2) - 19.5 * kick})`);
+      if (u < 1 || kick) requestAnimationFrame(step);
+      if (u === 1) done();
+    });
+  });
+  function sparks() {
+    for (let i = 0; i < 10; i++) {
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle"), a = Math.random() * 2 * Math.PI, far = 12 + 14 + Math.random() * 34;
+      c.setAttribute("r", (1.2 + Math.random() * 1.8).toFixed(1));
+      $("sparks").append(c);
+      c.animate([{ transform: `translate(${Math.cos(a) * 12}px, ${Math.sin(a) * 12}px)`, opacity: 1 }, { transform: `translate(${Math.cos(a) * far}px, ${Math.sin(a) * far}px)`, opacity: 0 }], { duration: 350 + Math.random() * 350, easing: "cubic-bezier(.215,.61,.355,1)" }).finished.then(() => c.remove());
+    }
+  }
+  async function spin() {
+    if (busy) return;
+    busy = true;
+    const mine = draw(), theirs = draw(), i = ORDER.indexOf(mine), rest = 0.25 + Math.random() * 0.5;
+    const from = angle % 360, ahead = (((360 - (i + rest) * WEDGE - from) % 360) + 360) % 360;
+    angle = from + 5 * 360 + ahead;
+    const wheel = $("wheel"), hit = wheel.querySelector(".hit");
+    wheel.classList.remove("landed");
+    $("spin").disabled = true;
+    $("result").textContent = "";
+    if (still.matches) turnTo(angle); else await run(from, angle);
+    $("lit").setAttribute("transform", `rotate(${i * WEDGE})`);
+    hit.querySelector("text").textContent = mine;
+    hit.classList.toggle("two", mine > 9);
+    wheel.style.setProperty("--rolled", (mine / N) * 100);
+    wheel.classList.add("landed");
+    play(hit, [{ transform: "scale(.945)" }, { transform: "scale(1.02)", offset: 0.6 }, { transform: "scale(1)" }], 220);
+    if (!still.matches) sparks();
+    const b = document.createElement("b");
+    b.textContent = mine === theirs ? `Tie, ${mine} each` : `${mine} to ${theirs}`;
+    $("result").replaceChildren(b, mine === theirs ? "Spin again." : mine > theirs ? "You won the spin. Going first or second?" : "Your opponent won the spin, so they choose.");
+    $("spin").textContent = "Spin again";
+    $("spin").disabled = false;
+    busy = false;
+  }
+  $("spin").onclick = spin;
+  $("wheel").onclick = spin;
+
+  // Badges land once, when the shelf comes into view.
+  if ("IntersectionObserver" in window && !still.matches) {
+    const shelf = $("shelf");
+    shelf.classList.add("wait");
+    new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { shelf.classList.replace("wait", "in-view"); o.disconnect(); } }, { threshold: 0.35 }).observe(shelf);
+  }
+})();
+</script>
 </body>
 </html>
