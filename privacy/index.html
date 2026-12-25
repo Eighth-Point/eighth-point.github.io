@@ -70,7 +70,7 @@
 <h2>What the app records about use</h2>
 <p>To learn which parts of the app are used and where people get stuck, the app records short events under your account.</p>
 <ul>
-<li><strong>What an event holds:</strong> a name from the fixed list below, sometimes the screen it happened on, the time, a session number that groups the events of one sitting with their order in it, the app's version and build, and a few numbers, yes-or-no answers or choices from a fixed list.</li>
+<li><strong>What an event holds:</strong> a name from the fixed list below, sometimes the screen it happened on, the time, a session number that groups the events of one sitting with their order in it, the app's version and build, and a few numbers, yes-or-no answers or choices from a fixed list. When the app opens, your phone's make and model too.</li>
 <li><strong>What it never holds:</strong> your matches, cards, Legends, battlefields, scores, opponents, names, handles, Riot ID, stores, events, searches, anything you type, prices or keys.</li>
 <li><strong>During a match:</strong> the app records nothing but the match's start and end, and sends nothing. If something goes wrong or the app crashes, that is noted once the match is over, as error_reported.</li>
 <li><strong>Who sees them:</strong> they are stored with Supabase (see below), readable only by the developer, and never shown to anyone else, sold, shared or published.</li>
@@ -80,14 +80,14 @@
 <h3>Every event there is</h3>
 <p>Opening the app and moving around:</p>
 <ul>
-<li><strong>session_start</strong>: the app opened, or came back after 30 minutes away, with your account in rough sizes (how many matches and cards, as a range, and whether a CardNexus key is saved) and the main number of your phone's system version, such as iOS 26 or Android 14.</li>
+<li><strong>session_start</strong>: the app opened, or came back after 30 minutes away, with your account in rough sizes (how many matches and cards, as a range, and whether a CardNexus key is saved), the main number of your phone's system version, such as iOS 26 or Android 14, and your phone's make and model, such as iPhone 17 Pro or Samsung Galaxy S25, never the name you gave it.</li>
 <li><strong>view</strong>: a screen, a sheet or a Roll for it game was left: which one, how long it was open, and whether you did anything there.</li>
 </ul>
 <p>Matches:</p>
 <ul>
 <li><strong>match_setup_started</strong>: you began setting up a match.</li>
 <li><strong>match_setup_abandoned</strong>: that setup was cleared with no match started.</li>
-<li><strong>match_started</strong>: a match began: its format, and whether it was at an event, never which one.</li>
+<li><strong>match_started</strong>: a match began: its format, whether it was at an event and whether that was an in-house one, never which one.</li>
 <li><strong>match_finished</strong>: a finished match was saved: its format, how many games, its length as a range, and for how many seconds its board was open.</li>
 <li><strong>match_reset</strong>: a match was left mid-play: its format, how many games, and for how many seconds its board was open.</li>
 <li><strong>left_match_handled</strong>: a match left mid-play was dealt with: who won was answered on its card or in match history, or it was resumed, kept for later or discarded. Never who won.</li>
