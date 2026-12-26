@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eighth Point: score tracker and companion for Riftbound</title>
-<meta name="description" content="A free iPhone companion for in-person Riftbound play. Keep score at the table, roll for who goes first, and see how your Legends really perform.">
+<title>Eighth Point: point counter and card scanner for Riftbound</title>
+<meta name="description" content="A free iPhone companion for in-person Riftbound play: a point counter for the table, a card scanner for your collection, and a record of how your Legends really perform.">
 <meta name="apple-itunes-app" content="app-id=6829878445">
 <link rel="canonical" href="https://eighth-point.github.io/">
 <meta name="theme-color" content="#100D11">
@@ -102,11 +102,16 @@
   .bar .btn { height: 44px; padding: 0 16px; font-size: 15px; color: var(--white); }
   .join { display: flex; gap: 12px; }
 
-  /* Android: every Discord link that is for the beta goes to the same invite */
+  /* Android: the closed test's two links, in order; the beta buttons above and below come here */
   .android { background: var(--panel); border-top: 1px solid var(--panel-line); padding: 72px 0; }
   .android .in { display: grid; grid-template-columns: 1fr 480px; gap: 64px; align-items: center; }
   .android h2 { margin: 0; font: 400 clamp(56px, 6.6vw, 100px)/0.9 "Archivo Black", Archivo, sans-serif; letter-spacing: -0.04em; text-transform: uppercase; }
   .android .line { margin: 0 0 24px; font-size: 22px; line-height: 1.3; max-width: none; }
+  .steps { list-style: none; counter-reset: step; margin: 0; padding: 0; }
+  .steps li { counter-increment: step; position: relative; border-top: 1px solid var(--row-line); padding: 14px 0 14px 32px; font: 500 17px/1.45 Archivo, sans-serif; color: var(--ash); }
+  .steps li::before { content: counter(step); position: absolute; left: 0; font: 400 17px/1.45 "Archivo Black", Archivo, sans-serif; color: var(--cyan); }
+  .steps a { color: var(--white); font-weight: 700; text-decoration: underline; text-decoration-color: var(--accent-stroke); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .wait { margin: 0 0 24px; border-top: 1px solid var(--row-line); padding-top: 14px; font-size: 13px; line-height: 18px; color: var(--muted); }
 
   /* feature bands */
   .band { border-top: 1px solid var(--panel-line); padding: 96px 0; }
@@ -262,7 +267,7 @@
         <a class="badge" href="https://apps.apple.com/app/apple-store/id6829878445?pt=129101023&amp;ct=site&amp;mt=8"><img src="assets/app-store-badge.svg" width="180" height="60" alt="Download on the App Store"></a>
         <figure class="qr"><img src="assets/app-store-qr.svg" width="104" height="104" alt="QR code that opens Eighth Point on the App Store"><figcaption>Or scan with your iPhone</figcaption></figure>
       </div>
-      <div class="join"><a class="btn" href="https://discord.gg/9Q6Rsrs9X7"><svg class="dc" viewBox="0 0 24 24" aria-hidden="true"><use href="#discord"/></svg>Join our Discord</a><a class="btn" href="https://discord.gg/BzBwFABVWQ"><svg class="dc" viewBox="0 0 24 24" aria-hidden="true"><use href="#discord"/></svg><span><i>Join the </i>Android beta</span></a></div>
+      <div class="join"><a class="btn" href="https://discord.gg/9Q6Rsrs9X7"><svg class="dc" viewBox="0 0 24 24" aria-hidden="true"><use href="#discord"/></svg>Join our Discord</a><a class="btn" href="#android"><span><i>Join the </i>Android beta</span></a></div>
       <p class="free">Free, nothing locked. No ads, no subscription, no purchases.</p>
     </div>
   </div>
@@ -282,8 +287,13 @@
   <div class="in">
     <h2>Android is coming soon.</h2>
     <div>
-      <p class="line"><b>Want it early? Join the beta.</b> Our Discord has the two steps: join the Google Group, then download the app.</p>
-      <a class="btn go" href="https://discord.gg/BzBwFABVWQ"><svg class="dc" viewBox="0 0 24 24" aria-hidden="true"><use href="#discord"/></svg><span>Join the Android beta</span></a>
+      <p class="line"><b>Want it early? Join the beta.</b> Two steps, both with the Google account your phone’s Play Store uses.</p>
+      <ol class="steps">
+        <li><a href="https://groups.google.com/g/eighth-point-android/about">Join the Google Group</a></li>
+        <li><a href="https://play.google.com/apps/testing/com.eighthpoint.app">Become a tester on Google Play</a>, then install the app</li>
+      </ol>
+      <p class="wait">If Google Play says the app isn’t available right after you join, try again in about 30 minutes.</p>
+      <a class="btn" href="https://discord.gg/BzBwFABVWQ"><svg class="dc" viewBox="0 0 24 24" aria-hidden="true"><use href="#discord"/></svg><span>Get help on Discord</span></a>
     </div>
   </div>
 </section>
@@ -292,7 +302,7 @@
   <div class="in">
     <div class="txt">
       <h2 class="feat">Play</h2>
-      <p class="line"><b>One phone between you.</b> Your half faces you, theirs faces them, with one plus and one minus each.</p>
+      <p class="line"><b>One phone between you.</b> A point counter with your half facing you and theirs facing them, one plus and one minus each.</p>
       <ul class="more">
         <li><b>Made for event night.</b> Find the event nearby or paste its link, then pick your opponent from the round’s pairings.</li>
         <li><b>The round clock on your Lock Screen.</b> It runs beside the board too, with overtime.</li>
@@ -383,7 +393,7 @@
     <div class="row">
       <a class="badge" href="https://apps.apple.com/app/apple-store/id6829878445?pt=129101023&amp;ct=site&amp;mt=8"><img src="assets/app-store-badge.svg" width="180" height="60" alt="Download on the App Store"></a>
       <a class="btn" href="https://discord.gg/9Q6Rsrs9X7"><svg class="dc" viewBox="0 0 24 24" aria-hidden="true"><use href="#discord"/></svg>Join our Discord</a>
-      <a class="btn" href="https://discord.gg/BzBwFABVWQ"><svg class="dc" viewBox="0 0 24 24" aria-hidden="true"><use href="#discord"/></svg><span><i>Join the </i>Android beta</span></a>
+      <a class="btn" href="#android"><span><i>Join the </i>Android beta</span></a>
     </div>
   </div>
 </section>
