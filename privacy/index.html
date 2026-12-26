@@ -22,7 +22,7 @@
 <main>
 <!-- Rendered from legal/privacy-policy.md; change both in the same commit (scripts/test/site.test.mjs checks they agree). -->
 <h1>Eighth Point Privacy Policy</h1>
-<p><strong>Effective date:</strong> 2026-12-25</p>
+<p><strong>Effective date:</strong> 2026-12-26</p>
 <p>Eighth Point is an independent companion app for the Riftbound trading card game, made by one developer. It is unofficial: not made, endorsed or sponsored by Riot Games. This policy says what the app keeps, where it goes, and how to delete it.</p>
 <h2>The short version</h2>
 <ul>
@@ -44,10 +44,11 @@
 <p>Saved on your phone first, then copied to your account:</p>
 <ul>
 <li><strong>Matches:</strong> date, the Legends and battlefields played, scores and game-by-game results, the order and time of each point, who went first, which Roll for it game you played, whether you won it and your own result, format, duration, and anything you add: an opponent's name, in 2v2 your teammate's and both opponents' names, an event name, link, round, type and venue, and a note. Each match also keeps your phone's time zone, as hours from UTC, when it was saved. If you leave a match before it ends, or the app closes during one, what was played so far is saved too, so you can say later who won.</li>
-<li><strong>Opponents' names:</strong> you type them, pick them from the event's public pairings, or play them in an in-house event. They stay in your account only: no other user, including that opponent, can see them, and they are never collected into anything shared. One leaves only when you send it yourself: your Tally picture can show your rival's name (a switch turns that off), and your match history export includes the names. A teammate's name in 2v2 is one you type, and it is kept the same way.</li>
+<li><strong>Opponents' names:</strong> you type them, pick them from the event's public pairings, or play them in an in-house event. They stay in your account only (in an in-house event, its players see the names in it): no other user, including that opponent, can see them, and they are never collected into anything shared. One leaves only when you send it yourself: your Tally picture can show your rival's name (a switch turns that off), and your match history export includes the names. A teammate's name in 2v2 is one you type, and it is kept the same way.</li>
 <li><strong>Event nights:</strong> for an event you play, its name, the store's name, start time, kind, format and number of rounds, and your own standing: rank, points, wins, losses, draws, byes and the number of players, with your rank, points and record after each round. Nothing about any other player.</li>
 <li><strong>In-house events (only if you make or join one):</strong> the event's name and settings, the name you play under, when you joined or left, who played whom, each match's result, the score as it goes, and who won a roll. We also note when the host's phone was last heard from, so a night can go on without it. Everyone in that event can see these, on their own phone. A match's games and Legends are shown only to its two players, with its Battlefields, champions and length. Nobody outside the event can see any of it, and the app never shows your email address to the others. We also count your tries to make, join or report, and how often you change an event, to stop abuse, and if you report a player's name, the report goes to the developer only. If you block someone, we keep that and the name they had, only you see it, and they aren't told. The event is kept until nobody in it has an account any more. One that never starts is deleted: after 14 days, once its host hasn't opened it for a week, the next time anyone makes an event.</li>
 <li><strong>Collection:</strong> the cards you add, with printing, finish, condition, language and quantity, whether you added each by hand or by scanning it, and how many copies you have sent to CardNexus or marked as already there.</li>
+<li><strong>Lists:</strong> each list you make in Inventory, with its name, when you made it, and the cards on it with printing, finish and how many, whether you own them or not.</li>
 <li><strong>Profile:</strong> the display name you choose, your Riot ID (game name and #tag) if you add it, and your favorite Legends.</li>
 <li><strong>Choices that follow you:</strong> your main Legend, the card art you picked, the score card frame you picked, the badge you wear and the achievements you show.</li>
 <li><strong>For your badges:</strong> the first time you rolled for it, landed each kind of lucky roll, opened your Tally, shared and exported, the day you finished each set, finished an in-house event, and how many scan sessions you have run and copies they added. This is kept apart for each install of the app, under a random ID made for that install, so two phones add up.</li>
@@ -57,11 +58,12 @@
 <p>Never sent to our servers:</p>
 <ul>
 <li>the round timer and your round-length settings;</li>
-<li>a match in progress, until it ends or is cut off (then it is saved with your matches), and the match you are setting up (its opponent and event);</li>
+<li>a match in progress, until it ends or is cut off (then it is saved with your matches), and the match you are setting up (its opponent and event). In an in-house event, the games won so far and who won the roll are sent as you play;</li>
 <li>an open trade, your recent scans (only the totals for your badges are copied) and the sets you scan from;</li>
 <li>the opponents you told the app to keep apart;</li>
 <li>your CardNexus key and any send still in progress;</li>
-<li>the cached price list, and the names of stores near events you looked up (a saved event night keeps its store's name in your account).</li>
+<li>the cached price list, and the names of stores near events you looked up (a saved event night keeps its store's name in your account);</li>
+<li>the Legends you're considering and what the wheel picked, your app color, which notes you've seen, and in-house results waiting to be sent.</li>
 </ul>
 <h3>Camera and location</h3>
 <p><strong>Camera.</strong> The scanner uses the camera to read the card in front of it. The pictures are read on your phone and never saved to your photos, uploaded or sent anywhere. The App Store and Google Play versions keep none of them. On Android the words on the card are read with Google's ML Kit, on the phone too (see below).</p>
@@ -83,6 +85,7 @@
 <ul>
 <li><strong>session_start</strong>: the app opened, or came back after 30 minutes away, with your account in rough sizes (how many matches and cards, as a range, and whether a CardNexus key is saved), the main number of your phone's system version, such as iOS 26 or Android 14, and your phone's make and model, such as iPhone 17 Pro or Samsung Galaxy S25, never the name you gave it.</li>
 <li><strong>view</strong>: a screen, a sheet or a Roll for it game was left: which one, how long it was open, and whether you did anything there.</li>
+<li><strong>found_us</strong>: the answer you tapped when the app asked, once, how you found it, such as a friend, your store or Reddit. Closing the question sends nothing.</li>
 </ul>
 <p>Matches:</p>
 <ul>
@@ -100,10 +103,14 @@
 <li><strong>night_card_shown</strong>: match history showed an event night.</li>
 <li><strong>share_tapped</strong>: you tapped a night's Share.</li>
 <li><strong>share_sheet_opened</strong>: the share sheet opened, and the picture's size.</li>
-<li><strong>tally_opened</strong>: you opened your year's Tally, and whether from Play or Profile.</li>
+<li><strong>tally_opened</strong>: you opened your year's or a set's Tally, and whether from Play or Profile.</li>
 <li><strong>stats_filter_changed</strong>: you changed Stats' format filter.</li>
 <li><strong>export_done</strong>: you exported your match history, and as CSV or JSON.</li>
 <li><strong>restore_done</strong>: you restored match history from a backup.</li>
+</ul>
+<p>Looks:</p>
+<ul>
+<li><strong>look_state</strong>: which of the app's looks you have unlocked and which are on: the Overnumbered and Alt-Art card art, the app colors and the score card frames. Never which Legend. Sent when one changes, and about once a month.</li>
 </ul>
 <p>Cards:</p>
 <ul>
@@ -151,7 +158,7 @@
 <ul>
 <li><strong>What is deleted:</strong> matches, event nights, collection, profile, favorites, the usage events recorded under it, the record of nights you posted to the Discord, your Discord connection, and the link to your Apple or Google sign-in.</li>
 <li><strong>If you signed in with Apple:</strong> the app first opens Apple's sign-in sheet once more, and our backend uses the one-time code from it to tell Apple to remove Eighth Point from your Apple ID. If you cancel that sheet, nothing is deleted, and you can try again without it.</li>
-<li><strong>On that phone:</strong> the app clears your account's data, including the setup draft, the open trade, recent scans, the opponents you kept apart, the CardNexus key and, in test builds, the scan log and card pictures. The price list and the round-length settings stay until you delete the app.</li>
+<li><strong>On that phone:</strong> the app clears your account's data, including the setup draft, the open trade, recent scans, the opponents you kept apart, the CardNexus key and, in test builds, the scan log and card pictures. The price list, the round-length settings and the app color stay until you delete the app.</li>
 <li><strong>On your other phones:</strong> they lose access when their sign-in next refreshes; delete the app there to remove their copy.</li>
 <li><strong>Backups and logs:</strong> Encrypted daily backups, kept for up to 90 days and used only to restore the service, may hold your data until they expire. Our hosting provider keeps its short-lived server logs, such as the sign-in records with your IP address, for its own limited period.</li>
 <li><strong>What stays elsewhere:</strong> cards you already sent to CardNexus stay in your CardNexus account, and files you exported are yours; delete them there. A night you posted to the Discord stays there unless you took it back; ask in the server to remove it. You also stay in the Discord server until you leave it in Discord. An in-house event you made or played in stays for the others, with "Former player" in place of your name; the people you played keep your name in their own match history.</li>
