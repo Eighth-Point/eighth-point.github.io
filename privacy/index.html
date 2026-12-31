@@ -22,7 +22,7 @@
 <main>
 <!-- Rendered from legal/privacy-policy.md; change both in the same commit (scripts/test/site.test.mjs checks they agree). -->
 <h1>Eighth Point Privacy Policy</h1>
-<p><strong>Effective date:</strong> 2026-12-28</p>
+<p><strong>Effective date:</strong> 2026-12-30</p>
 <p>Eighth Point is an independent companion app for the Riftbound trading card game, made by one developer. It is unofficial: not made, endorsed or sponsored by Riot Games. This policy says what the app keeps, where it goes, and how to delete it.</p>
 <h2>The short version</h2>
 <ul>
@@ -86,15 +86,18 @@
 <ul>
 <li><strong>session_start</strong>: the app opened, or came back after 30 minutes away, with your account in rough sizes (how many matches and cards, as a range, and whether a CardNexus key is saved), the main number of your phone's system version, such as iOS 26 or Android 14, and your phone's make and model, such as iPhone 17 Pro or Samsung Galaxy S25, never the name you gave it.</li>
 <li><strong>view</strong>: a screen, a sheet or a Roll for it game was left: which one, how long it was open, and whether you did anything there.</li>
-<li><strong>found_us</strong>: the answer you tapped when the app asked, once, how you found it, such as a friend, your store or Reddit. Closing the question sends nothing.</li>
+<li><strong>found_us_asked</strong>: the app asked how you found it, or you closed the question without answering.</li>
+<li><strong>found_us</strong>: the answer you tapped when the app asked, once, how you found it, such as a friend, your store or Reddit.</li>
+<li><strong>speed</strong>: how long the app took to open or to sync, as a range.</li>
 </ul>
 <p>Matches:</p>
 <ul>
+<li><strong>first_steps</strong>: until your first match is saved, how far you got in setting one up: Play opened, your Legend picked, an opponent added or an event linked. Never which Legend, who or which event.</li>
 <li><strong>match_setup_started</strong>: you began setting up a match.</li>
 <li><strong>match_setup_abandoned</strong>: that setup was cleared with no match started.</li>
 <li><strong>match_started</strong>: a match began: its format, whether it was at an event and whether that was an in-house one, never which one.</li>
 <li><strong>match_finished</strong>: a finished match was saved: its format, how many games, its length as a range, and for how many seconds its board was open.</li>
-<li><strong>match_reset</strong>: a match was left mid-play: its format, how many games, and for how many seconds its board was open.</li>
+<li><strong>match_reset</strong>: a match was left mid-play: its format, how many games, for how many seconds its board was open, and whether anyone had scored, never the score.</li>
 <li><strong>left_match_handled</strong>: a match left mid-play was dealt with: who won was answered on its card or in match history, or it was resumed, kept for later or discarded. Never who won.</li>
 <li><strong>log_match_saved</strong>: a match you logged afterwards was saved.</li>
 <li><strong>roll_used</strong>: Roll for it picked a player, and which roll.</li>
@@ -118,15 +121,17 @@
 <p>Cards:</p>
 <ul>
 <li><strong>scan_run_started</strong>: the card scanner opened.</li>
-<li><strong>scan_run_ended</strong>: the card scanner closed: how many copies the camera added, how many cards were entered by hand, how many copies were taken back out, and for how many seconds it was open.</li>
+<li><strong>scan_run_ended</strong>: the card scanner closed: how many copies the camera added, how many cards were entered by hand, how many copies were taken back out, how many times it saw a card it couldn't read, and for how many seconds it was open.</li>
+<li><strong>camera_refused</strong>: a scanner was opened without permission to use the camera, and which scanner.</li>
 <li><strong>trade_line_added</strong>: a card went on a trade pile, by search or by scan.</li>
+<li><strong>trade_done</strong>: a trade was marked done, or taken back with Undo. Never which cards or their prices.</li>
 <li><strong>cardnexus_key_saved</strong>: a CardNexus key was saved.</li>
 <li><strong>cardnexus_send</strong>: a send to CardNexus finished: how many lines, as a range, and whether it went, partly went, was refused, was offline, was paused or had nothing to send.</li>
 </ul>
 <p>When something breaks:</p>
 <ul>
 <li><strong>error_screen_shown</strong>: the app's crash screen appeared.</li>
-<li><strong>error_reported</strong>: the app kept going past a failure: the name of the place in the code where it happened, never the error's message.</li>
+<li><strong>error_reported</strong>: the app kept going past a failure: the name of the place in the code where it happened and the kind of failure, such as offline, timed out or refused, never the error's message.</li>
 </ul>
 <h2>Where it goes and why</h2>
 <p>This is the full list.</p>
