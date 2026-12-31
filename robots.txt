@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://eighth-point.github.io/sitemap.xml
+Sitemap: https://eighthpoint.app/sitemap.xml
